@@ -22,16 +22,24 @@ const categoryRoutes = require('./routes/categories.routes');
 const contactRoutes = require('./routes/contact.routes');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 const { initDatabase } = require('./db/init');
+const { buildCorsOptions, buildCspDirectives, parseTrustProxy } = require('./config/security');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 const DIST_DIR = path.join(__dirname, '..', 'client', 'dist');
 const SERVE_CLIENT = fs.existsSync(path.join(DIST_DIR, 'index.html'));
 
-app.set('trust proxy', true);
-app.use(helmet({ contentSecurityPolicy: false }));
+// Trust a configured proxy hop count / subnet list only (default: direct
+// connections). Never blanket-trust X-Forwarded-For with `true`.
+app.set('trust proxy', parseTrustProxy(process.env.TRUST_PROXY));
+app.use(helmet({
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: buildCspDirectives(process.env.NODE_ENV),
+  },
+}));
 app.use(compression());
-app.use(cors());
+app.use(cors(buildCorsOptions(process.env)));
 app.use(express.json({ limit: '100kb' }));
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));

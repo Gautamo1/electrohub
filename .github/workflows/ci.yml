@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: electrohub
+          POSTGRES_PASSWORD: ${{ secrets.ELECTROHUB_CI_DB_PASSWORD }}
+          POSTGRES_DB: electrohub_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql://electrohub:${{ secrets.ELECTROHUB_CI_DB_PASSWORD }}@localhost:5432/electrohub_test
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+      - name: Install server deps and test toolchain
+        run: npm ci --prefix server
+      - name: Server dependency audit
+        run: npm audit --prefix server --audit-level=high
+      - name: Unit tests (no database)
+        run: npm run test:unit --prefix server
+      - name: Build frontend for SPA-serving test
+        run: npm ci --prefix client && npm run build --prefix client
+      - name: API integration tests (PostgreSQL service)
+        run: npm test --prefix server
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install client deps
+        run: npm ci --prefix client
+      - name: Build
+        run: npm run build --prefix client
+      - name: Dependency audit
+        run: npm audit --prefix client --audit-level=high
+

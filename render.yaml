@@ -14,7 +14,9 @@ services:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
-        value: 20.18.1
+        value: 22.12.0
+      - key: TRUST_PROXY
+        value: "1"
       - key: SKIP_DB_INIT
         value: "false"
       - key: DATABASE_URL
