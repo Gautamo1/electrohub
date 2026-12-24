@@ -1,4 +1,5 @@
 # ⚡ ElectroHub
+**Portfolio:** [gautamo1.github.io](https://gautamo1.github.io) — case studies, architecture diagrams and verification notes.
 
 A modern electronics **discovery & comparison** website — browse smartphones, laptops, gaming
 consoles, tablets, audio gear and more; filter, search and compare up to four devices side by side.
