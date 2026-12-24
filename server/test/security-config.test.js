@@ -15,6 +15,33 @@ const {
   parseTrustProxy,
   resolveSslConfig,
 } = require('../config/security');
+const { assertDisposableTestDatabase } = require('./helpers/test-db-guard');
+
+test('assertDisposableTestDatabase accepts test-marked database names', () => {
+  for (const url of [
+    'postgresql://postgres@127.0.0.1:5432/electrohub_test',
+    'postgres://u:p@localhost:5432/test',
+    'postgresql://u:p@db.example.com:5432/electrohub_ci_test?sslmode=require',
+  ]) {
+    assert.doesNotThrow(() => assertDisposableTestDatabase(url), url);
+  }
+});
+
+test('assertDisposableTestDatabase rejects production-looking or unmarked databases', () => {
+  for (const url of [
+    'postgresql://postgres@127.0.0.1:5432/electrohub',
+    'postgresql://postgres@127.0.0.1:5432/prod',
+    'postgresql://postgres@127.0.0.1:5432/contest',
+    'postgresql://postgres@127.0.0.1:5432/',
+  ]) {
+    assert.throws(() => assertDisposableTestDatabase(url), /Refusing to run integration tests/, url);
+  }
+});
+
+test('assertDisposableTestDatabase rejects invalid URLs and non-PostgreSQL schemes', () => {
+  assert.throws(() => assertDisposableTestDatabase('not a url'), /not a valid URL/);
+  assert.throws(() => assertDisposableTestDatabase('sqlite:///tmp/test.db'), /postgres/);
+});
 
 test('parseTrustProxy defaults to false and never blanket-trusts', () => {
   assert.equal(parseTrustProxy(undefined), false);

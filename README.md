@@ -122,14 +122,16 @@ If `client/dist` is missing, Express still starts and serves the API plus a JSON
 ## Testing
 
 The backend tests use Node's built-in test runner (no extra dependencies) and a **real
-PostgreSQL database**. Set `TEST_DATABASE_URL` to a disposable database — the suite creates the
-schema/seeds via `initDatabase()` and cleans up the contact rows it inserts.
+PostgreSQL database**. Set `TEST_DATABASE_URL` to a disposable database - the suite creates the
+schema/seeds via `initDatabase()` and cleans up the contact rows it inserts. As a safeguard,
+the API integration suite refuses to run unless the database name includes a test marker
+such as `_test` (for example `electrohub_test`).
 
 ```bash
-# Unit tests only (no database required): 9 tests
+# Unit tests only (no database required): 12 tests
 npm run test:unit
 
-# Full suite: 9 unit + 17 API integration = 26 tests
+# Full suite: 12 unit + 17 API integration = 29 tests
 TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5432/electrohub_test npm test
 # PowerShell: $env:TEST_DATABASE_URL="postgresql://..."; npm test
 ```
@@ -138,8 +140,8 @@ Verified in the remediation environment (Node 24, PostgreSQL 18, disposable DB):
 
 | Check | Result |
 |---|---|
-| `npm run test:unit --prefix server` | 9 passed, 0 failed |
-| `npm test --prefix server` (with `TEST_DATABASE_URL`) | 26 passed, 0 failed |
+| `npm run test:unit --prefix server` | 12 passed, 0 failed |
+| `npm test --prefix server` (with `TEST_DATABASE_URL`) | 29 passed, 0 failed |
 | `npm run build --prefix client` | passed (Vite 8.4.5) |
 | `npm audit --prefix server` | 0 vulnerabilities |
 | `npm audit --prefix client` (incl. build tooling) | 0 vulnerabilities |

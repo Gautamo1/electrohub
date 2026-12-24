@@ -7,6 +7,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { assertDisposableTestDatabase } = require('./helpers/test-db-guard');
 
 const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
 if (!TEST_DATABASE_URL) {
@@ -15,6 +16,7 @@ if (!TEST_DATABASE_URL) {
     + 'postgresql://postgres@127.0.0.1:5432/electrohub_test',
   );
 }
+assertDisposableTestDatabase(TEST_DATABASE_URL);
 
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = TEST_DATABASE_URL;
