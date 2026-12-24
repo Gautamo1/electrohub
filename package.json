@@ -11,12 +11,14 @@
     "build:render": "cd server && npm ci --omit=dev && cd ../client && npm ci && npm run build",
     "start": "npm start --prefix server",
     "db:init": "npm run db:init --prefix server",
+    "test": "npm test --prefix server",
+    "test:unit": "npm run test:unit --prefix server",
     "postinstall": "npm install --prefix server && npm install --prefix client"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.12.0"
   }
 }

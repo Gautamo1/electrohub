@@ -1,36 +1,29 @@
 /**
  * PostgreSQL connection pool.
  * Reads DATABASE_URL from the environment (never hardcode credentials).
- * Works with local PostgreSQL and Render-managed PostgreSQL.
+ * Works with local PostgreSQL and managed PostgreSQL providers.
  */
 require('dotenv').config({
   path: [require('path').join(__dirname, '..', '.env'), require('path').join(__dirname, '..', '..', '.env')],
 });
 
 const { Pool } = require('pg');
+const { resolveSslConfig } = require('./security');
 
 const connectionString =
   process.env.DATABASE_URL ||
-  'postgresql://postgres:***@localhost:5432/electrohub';
+  'postgresql://postgres@localhost:5432/electrohub';
 
-// Render (and other managed providers) require TLS on every connection,
-// including the short internal host (dpg-xxxx-a). Local dev uses no TLS.
-// TLS is enabled via the pool `ssl` option — never via `?sslmode=` in the URL,
-// because pg >= 8.14 aliases `require` to `verify-full`, which fails on Render.
-let dbHost = 'localhost';
-try {
-  dbHost = new URL(connectionString).hostname;
-} catch {
-  /* leave as localhost; the pool will report the parse/connection error */
-}
-const needsSsl = !/^localhost$|^127\.|^::1$/i.test(dbHost);
-
+// Local dev uses no TLS. Remote/managed hosts use TLS with certificate
+// verification enabled by default; supply the provider's CA via
+// DATABASE_SSL_CA (PEM or path) or DATABASE_SSL_CA_FILE when it is not in
+// the system trust store. See DEPLOYMENT.md.
 const pool = new Pool({
   connectionString,
   max: Number(process.env.PG_POOL_MAX || 10),
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,
-  ssl: needsSsl ? { rejectUnauthorized: false } : false,
+  ssl: resolveSslConfig(connectionString),
 });
 
 pool.on('error', (err) => {

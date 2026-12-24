@@ -7,17 +7,8 @@
     <meta name="theme-color" content="#0b1020" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>ElectroHub — Discover the Future of Electronics</title>
-    <script>
-      // Apply saved theme before paint to avoid a flash of the wrong theme.
-      (function () {
-        try {
-          var t = localStorage.getItem('electrohub-theme');
-          if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-          }
-        } catch (e) { /* noop */ }
-      })();
-    </script>
+    <!-- External same-origin script: compatible with strict script-src 'self' CSP. -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

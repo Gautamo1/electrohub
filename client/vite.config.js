@@ -18,12 +18,7 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: false,
     chunkSizeWarningLimit: 700,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom'],
-        },
-      },
-    },
+    // Vite 8 (Rolldown) splits lazy route chunks automatically; the old
+    // Rollup object-form manualChunks is no longer supported.
   },
 });
